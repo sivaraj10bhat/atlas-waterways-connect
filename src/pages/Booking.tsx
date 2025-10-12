@@ -335,7 +335,7 @@ const Booking = () => {
                   <Button type="button" variant={method === "upi" ? "default" : "outline"} onClick={() => setMethod("upi")}>UPI</Button>
                 </div>
 
-                <form onSubmit={handlePay} className="space-y-4">
+                <form onSubmit={handlePay} className="space-y-4" noValidate>
                   {method === "card" ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="md:col-span-2">
