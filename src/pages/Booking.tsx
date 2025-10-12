@@ -335,7 +335,25 @@ const Booking = () => {
                       </div>
                       <div>
                         <Label htmlFor="expiry">Expiry (MM/YY)</Label>
-                        <Input id="expiry" placeholder="MM/YY" value={card.expiry} onChange={(e) => setCard({ ...card, expiry: e.target.value })} required />
+                        <Input
+                        id="expiry"
+                        placeholder="MM/YY"
+                        inputMode="numeric"
+                        maxLength={5}
+                        value={card.expiry}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/[^0-9]/g, "");
+                          let formatted = digits;
+                          if (digits.length > 2) {
+                            formatted = `${digits.slice(0,2)}/${digits.slice(2,4)}`;
+                          }
+                          if (digits.length <= 2) {
+                            formatted = digits;
+                          }
+                          setCard({ ...card, expiry: formatted });
+                        }}
+                        required
+                      />
                       </div>
                       <div>
                         <Label htmlFor="cvv">CVV</Label>
