@@ -331,11 +331,9 @@ const Booking = () => {
                         <Input
                         id="number"
                         inputMode="numeric"
-                        pattern="^4\\d{3}( \\d{4}){3}$"
                         maxLength={19}
                         placeholder="Starts with 4 (Visa)"
                         value={(() => {
-                          // display with spaces every 4 digits
                           const digits = card.number.replace(/[^0-9]/g, "");
                           return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
                         })()}
