@@ -1,14 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Anchor } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
+type User = {
+  name: string;
+  email: string;
+  phone?: string;
+  password: string;
+};
+
+const USERS_KEY = "atlas_users";
+const SESSION_KEY = "atlas_session";
+
+const loadUsers = (): User[] => {
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (!raw) return [];
+    return JSON.parse(raw) as User[];
+  } catch (e) {
+    return [];
+  }
+};
+
+const saveUsers = (users: User[]) => {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+};
+
+const setSession = (user: User | null) => {
+  if (!user) {
+    localStorage.removeItem(SESSION_KEY);
+  } else {
+    const { password, ...safe } = user as any;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(safe));
+  }
+};
+
 const Auth = () => {
+  const navigate = useNavigate();
+
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [signupData, setSignupData] = useState({
     name: "",
@@ -18,9 +53,29 @@ const Auth = () => {
     confirmPassword: "",
   });
 
+  useEffect(() => {
+    // If already logged in, redirect to dashboard
+    const session = localStorage.getItem(SESSION_KEY);
+    if (session) {
+      navigate("/dashboard");
+    }
+  }, [navigate]);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.info("Authentication requires Lovable Cloud connection");
+    const users = loadUsers();
+    const found = users.find((u) => u.email.toLowerCase() === loginData.email.toLowerCase());
+    if (!found) {
+      toast.error("No account found for this email");
+      return;
+    }
+    if (found.password !== loginData.password) {
+      toast.error("Invalid credentials");
+      return;
+    }
+    setSession(found);
+    toast.success("Signed in successfully");
+    navigate("/dashboard");
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -29,7 +84,29 @@ const Auth = () => {
       toast.error("Passwords do not match");
       return;
     }
-    toast.info("Authentication requires Lovable Cloud connection");
+    if (!signupData.name || !signupData.email || !signupData.password) {
+      toast.error("Please fill name, email and password");
+      return;
+    }
+    const users = loadUsers();
+    const exists = users.some((u) => u.email.toLowerCase() === signupData.email.toLowerCase());
+    if (exists) {
+      toast.error("An account with this email already exists");
+      return;
+    }
+
+    const newUser: User = {
+      name: signupData.name.trim(),
+      email: signupData.email.trim().toLowerCase(),
+      phone: signupData.phone.trim(),
+      password: signupData.password,
+    };
+
+    users.push(newUser);
+    saveUsers(users);
+    setSession(newUser);
+    toast.success("Account created and signed in");
+    navigate("/dashboard");
   };
 
   return (
