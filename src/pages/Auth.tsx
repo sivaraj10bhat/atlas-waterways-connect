@@ -77,11 +77,23 @@ const Auth = () => {
     }
   };
   const saveAdmins = (admins: any[]) => localStorage.setItem(ADMINS_KEY, JSON.stringify(admins));
-  // seed default admin if none
+
+  const [admins, setAdmins] = useState<any[]>(() => loadAdmins());
+  const [showAdminList, setShowAdminList] = useState(false);
+
+  // seed 10 admins if not present
   useEffect(() => {
-    const admins = loadAdmins();
-    if (!admins || admins.length === 0) {
-      saveAdmins([{ adminNo: "admin", pin: "1234", name: "Administrator" }]);
+    const existing = loadAdmins();
+    if (!existing || existing.length < 10) {
+      const seeded = Array.from({ length: 10 }).map((_, i) => ({
+        adminNo: `admin${i + 1}`,
+        pin: `${1000 + i + 1}`,
+        name: `Administrator ${i + 1}`,
+      }));
+      saveAdmins(seeded);
+      setAdmins(seeded);
+    } else {
+      setAdmins(existing);
     }
   }, []);
 
