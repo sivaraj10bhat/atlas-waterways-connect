@@ -69,6 +69,13 @@ const Navbar = () => {
               </Link>
             ) : (
               <div className="flex items-center space-x-2 ml-4">
+                {session.isAdmin && (
+                  <Link to="/admin">
+                    <Button variant={isActive('/admin') ? 'default' : 'ghost'} className="mr-2 hidden md:inline">
+                      Admin
+                    </Button>
+                  </Link>
+                )}
                 <div className="text-sm hidden md:block">{session.name ?? session.email}</div>
                 <Button variant="outline" onClick={handleLogout} className="ml-2">
                   Sign Out
