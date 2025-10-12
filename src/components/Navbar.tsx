@@ -116,6 +116,11 @@ const Navbar = () => {
             ) : (
               <div className="space-y-2">
                 <div className="px-2">{session.name ?? session.email}</div>
+                {session.isAdmin && (
+                  <Link to="/admin" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="ghost" className="w-full">Admin</Button>
+                  </Link>
+                )}
                 <Button variant="outline" className="w-full" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>
                   Sign Out
                 </Button>
