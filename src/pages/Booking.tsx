@@ -325,13 +325,14 @@ const Booking = () => {
                         <Input
                         id="number"
                         inputMode="numeric"
-                        pattern="\\d{16}"
+                        pattern="^4\\d{15}$"
                         maxLength={16}
                         placeholder="Starts with 4 (Visa)"
                         value={card.number}
                         onChange={(e) => setCard({ ...card, number: e.target.value.replace(/[^0-9]/g, "").slice(0,16) })}
                         required
                       />
+                      <div className="text-sm text-muted-foreground mt-1">Format: Visa — 16 digits, starts with 4 (e.g. 4123 4567 8901 2345)</div>
                       </div>
                       <div>
                         <Label htmlFor="expiry">Expiry (MM/YY)</Label>
