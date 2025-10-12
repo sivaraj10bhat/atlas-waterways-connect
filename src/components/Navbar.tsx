@@ -12,6 +12,7 @@ const Navbar = () => {
     { name: "Routes", path: "/routes" },
     { name: "Book Now", path: "/booking" },
     { name: "Contact", path: "/contact" },
+    { name: "Admin", path: "/admin" },
   ];
 
   const isActive = (path: string) => location.pathname === path;
