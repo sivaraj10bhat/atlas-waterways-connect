@@ -57,7 +57,11 @@ const Dashboard = () => {
               <h1 className="text-3xl md:text-4xl font-bold mb-2">My Dashboard</h1>
               <p className="text-lg">Welcome back, {user.name}!</p>
             </div>
-            <Button variant="outline" className="bg-white/10 border-white hover:bg-white/20 text-white">
+            <Button
+              variant="outline"
+              className="bg-white/10 border-white hover:bg-white/20 text-white"
+              onClick={() => { localStorage.removeItem(SESSION_KEY); toast.success("Signed out"); navigate("/"); }}
+            >
               <LogOut className="h-4 w-4 mr-2" />
               Logout
             </Button>
