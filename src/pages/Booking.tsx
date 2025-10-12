@@ -325,11 +325,18 @@ const Booking = () => {
                         <Input
                         id="number"
                         inputMode="numeric"
-                        pattern="^4\\d{15}$"
-                        maxLength={16}
+                        pattern="^4\\d{3}( \\d{4}){3}$"
+                        maxLength={19}
                         placeholder="Starts with 4 (Visa)"
-                        value={card.number}
-                        onChange={(e) => setCard({ ...card, number: e.target.value.replace(/[^0-9]/g, "").slice(0,16) })}
+                        value={(() => {
+                          // display with spaces every 4 digits
+                          const digits = card.number.replace(/[^0-9]/g, "");
+                          return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+                        })()}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/[^0-9]/g, "").slice(0, 16);
+                          setCard({ ...card, number: digits });
+                        }}
                         required
                       />
                       <div className="text-sm text-muted-foreground mt-1">Format: Visa — 16 digits, starts with 4 (e.g. 4123 4567 8901 2345)</div>
