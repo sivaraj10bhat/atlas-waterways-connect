@@ -45,9 +45,6 @@ const defaultBoat: CreateBoatPayload = {
   status: "operational",
 };
 
-import { useMemo, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-
 const Admin = () => {
   const navigate = useNavigate();
   useEffect(() => {
