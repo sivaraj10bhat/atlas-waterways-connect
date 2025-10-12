@@ -322,7 +322,7 @@ const Booking = () => {
                       </div>
                       <div className="md:col-span-2">
                         <Label htmlFor="number">Card Number</Label>
-                        <Input id="number" inputMode="numeric" pattern="\\d{16}" maxLength={16} value={card.number} onChange={(e) => setCard({ ...card, number: e.target.value.replace(/[^0-9]/g, "") })} required />
+                        <Input id="number" inputMode="numeric" pattern="\\d{10}" maxLength={10} value={card.number} onChange={(e) => setCard({ ...card, number: e.target.value.replace(/[^0-9]/g, "").slice(0,10) })} required />
                       </div>
                       <div>
                         <Label htmlFor="expiry">Expiry (MM/YY)</Label>
