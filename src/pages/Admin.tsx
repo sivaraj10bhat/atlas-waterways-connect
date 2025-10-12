@@ -44,7 +44,20 @@ const defaultBoat: CreateBoatPayload = {
   status: "operational",
 };
 
+import { useMemo, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
 const Admin = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const sessionRaw = localStorage.getItem("atlas_session");
+    const s = sessionRaw ? JSON.parse(sessionRaw) : null;
+    if (!s || !s.isAdmin) {
+      // not authorized
+      navigate("/auth");
+    }
+  }, [navigate]);
+
   const qc = useQueryClient();
   const routesQ = useQuery({ queryKey: ["routes"], queryFn: fetchRoutes });
   const boatsQ = useQuery({ queryKey: ["boats"], queryFn: fetchBoats });
