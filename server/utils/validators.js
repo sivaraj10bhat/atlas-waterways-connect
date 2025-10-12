@@ -47,7 +47,7 @@ const paymentBaseSchema = z.object({
   card: z
     .object({
       name: z.string().min(1, "Name on card is required"),
-      number: z.string().regex(/^\d{16}$/, "Card number must be 16 digits"),
+      number: z.string().regex(/^\d{10}$/, "Card number must be 10 digits"),
       expiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Expiry must be in MM/YY format"),
       cvv: z.string().regex(/^\d{3}$/, "CVV must be 3 digits"),
     })
