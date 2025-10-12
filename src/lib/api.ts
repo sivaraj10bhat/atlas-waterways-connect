@@ -17,30 +17,47 @@ const defaultHeaders: HeadersInit = {
 };
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = OVERRIDE_BASE ? `${OVERRIDE_BASE.replace(/\/+$/, "")}${path}` : `${API_BASE}${path}`;
+  const candidates: string[] = [];
+  if (OVERRIDE_BASE) {
+    candidates.push(`${OVERRIDE_BASE.replace(/\/+$/, "")}${path}`);
+  }
+  // relative path (letting browser/proxy handle it)
+  candidates.push(`${API_BASE}${path}`);
+  // absolute origin + api
+  if (typeof window !== "undefined" && window.location) {
+    candidates.push(`${window.location.origin.replace(/\/+$/, "")}${API_BASE}${path}`);
+  }
+  // local dev fallback
+  candidates.push(`http://localhost:4000${path}`);
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      ...init,
-      headers: init?.body ? { ...defaultHeaders, ...init?.headers } : init?.headers,
-    });
-  } catch (err) {
-    // Network or CORS error
-    throw new ApiError(`Network error: could not reach API at ${url}`, 0, { error: String(err) });
+  let lastErr: any = null;
+  for (const url of candidates) {
+    try {
+      const response = await fetch(url, {
+        ...init,
+        headers: init?.body ? { ...defaultHeaders, ...init?.headers } : init?.headers,
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        const message = data?.message ?? `Request failed with status ${response.status}`;
+        throw new ApiError(message, response.status, data?.issues);
+      }
+
+      if (response.status === 204) {
+        return undefined as T;
+      }
+
+      return (await response.json()) as T;
+    } catch (err) {
+      lastErr = err;
+      // try next candidate
+    }
   }
 
-  if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    const message = data?.message ?? `Request failed with status ${response.status}`;
-    throw new ApiError(message, response.status, data?.issues);
-  }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return (await response.json()) as T;
+  // If here, all attempts failed
+  const attempted = candidates.join(", ");
+  throw new ApiError(`Network error: could not reach API. Attempts: ${attempted}. Last error: ${String(lastErr)}`, 0, { error: String(lastErr) });
 }
 
 export interface ScheduleSlot {
