@@ -10,16 +10,25 @@ export class ApiError extends Error {
 }
 
 const API_BASE = "/api";
+const OVERRIDE_BASE = import.meta.env.VITE_API_URL ?? "";
 
 const defaultHeaders: HeadersInit = {
   "Content-Type": "application/json",
 };
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: init?.body ? { ...defaultHeaders, ...init?.headers } : init?.headers,
-  });
+  const url = OVERRIDE_BASE ? `${OVERRIDE_BASE.replace(/\/+$/, "")}${path}` : `${API_BASE}${path}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...init,
+      headers: init?.body ? { ...defaultHeaders, ...init?.headers } : init?.headers,
+    });
+  } catch (err) {
+    // Network or CORS error
+    throw new ApiError(`Network error: could not reach API at ${url}`, 0, { error: String(err) });
+  }
 
   if (!response.ok) {
     const data = await response.json().catch(() => null);
