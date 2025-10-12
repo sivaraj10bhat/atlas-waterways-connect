@@ -104,6 +104,22 @@ const Booking = () => {
     e.preventDefault();
     if (!selected) return;
 
+    if (method === "card") {
+      const digits = card.number.replace(/[^0-9]/g, "");
+      if (digits.length !== 16 || !digits.startsWith("4")) {
+        toast.error("Card number must be 16 digits and start with 4 (Visa)");
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(card.expiry)) {
+        toast.error("Expiry must be in MM/YY format");
+        return;
+      }
+      if (!/^\d{3}$/.test(card.cvv)) {
+        toast.error("CVV must be 3 digits");
+        return;
+      }
+    }
+
     const payload: PaymentPayload = {
       amount: totalPrice,
       method,
