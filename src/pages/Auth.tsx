@@ -79,7 +79,6 @@ const Auth = () => {
   const saveAdmins = (admins: any[]) => localStorage.setItem(ADMINS_KEY, JSON.stringify(admins));
 
   const [admins, setAdmins] = useState<any[]>(() => loadAdmins());
-  const [showAdminList, setShowAdminList] = useState(false);
 
   // seed 10 admins if not present
   useEffect(() => {
@@ -198,33 +197,8 @@ const Auth = () => {
                       <Input id="admin-pin" type="password" value={adminCreds.pin} onChange={(e) => setAdminCreds({ ...adminCreds, pin: e.target.value })} required />
                     </div>
                     <div className="space-y-3">
-                    <Button type="submit" className="w-full" size="lg">Sign In as Admin</Button>
-                    <Button type="button" variant="ghost" className="w-full" onClick={() => setShowAdminList((s) => !s)}>
-                      {showAdminList ? "Hide" : "Show"} Admin Credentials (10)
-                    </Button>
-                    {showAdminList && admins && admins.length > 0 && (
-                      <div className="overflow-x-auto max-h-48 overflow-y-auto border border-border rounded-md p-2 bg-background">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr>
-                              <th className="text-left px-2 py-1">Admin No</th>
-                              <th className="text-left px-2 py-1">PIN</th>
-                              <th className="text-left px-2 py-1">Name</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {admins.map((a: any) => (
-                              <tr key={a.adminNo} className="odd:bg-muted/10">
-                                <td className="px-2 py-1">{a.adminNo}</td>
-                                <td className="px-2 py-1 font-mono">{a.pin}</td>
-                                <td className="px-2 py-1">{a.name}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
+                      <Button type="submit" className="w-full" size="lg">Sign In as Admin</Button>
+                    </div>
                   </>
                 ) : (
                   <>
