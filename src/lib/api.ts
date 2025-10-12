@@ -1,0 +1,195 @@
+export class ApiError extends Error {
+  status: number;
+  issues?: unknown;
+
+  constructor(message: string, status: number, issues?: unknown) {
+    super(message);
+    this.status = status;
+    this.issues = issues;
+  }
+}
+
+const API_BASE = "/api";
+
+const defaultHeaders: HeadersInit = {
+  "Content-Type": "application/json",
+};
+
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: init?.body ? { ...defaultHeaders, ...init?.headers } : init?.headers,
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const message = data?.message ?? `Request failed with status ${response.status}`;
+    throw new ApiError(message, response.status, data?.issues);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return (await response.json()) as T;
+}
+
+export interface ScheduleSlot {
+  time: string;
+  availableSeats: number;
+}
+
+export interface BoatSummary {
+  id: string;
+  name: string;
+}
+
+export interface Boat {
+  id: string;
+  name: string;
+  type: string;
+  capacity: number;
+  amenities: string[];
+  status: "operational" | "maintenance" | "out_of_service";
+  routeIds: string[];
+  routes: Array<{
+    id: string;
+    name: string;
+    departure: string;
+    arrival: string;
+    basePrice: number;
+  }>;
+}
+
+export interface Route {
+  id: string;
+  name: string;
+  departure: string;
+  arrival: string;
+  distanceKm: number;
+  durationMinutes: number;
+  basePrice: number;
+  frequency: string;
+  description: string;
+  imageKey: string;
+  boatIds: string[];
+  schedule: ScheduleSlot[];
+  boats: Boat[];
+}
+
+export interface LocationResponse {
+  departures: string[];
+  arrivals: string[];
+  all: string[];
+}
+
+export interface CreateRoutePayload {
+  name: string;
+  departure: string;
+  arrival: string;
+  distanceKm: number;
+  durationMinutes: number;
+  basePrice: number;
+  frequency: string;
+  description: string;
+  imageKey?: string;
+  boatIds?: string[];
+  schedule?: ScheduleSlot[];
+}
+
+export type UpdateRoutePayload = Partial<CreateRoutePayload>;
+
+export interface CreateBoatPayload {
+  name: string;
+  type: string;
+  capacity: number;
+  amenities?: string[];
+  status?: "operational" | "maintenance" | "out_of_service";
+  routeIds?: string[];
+}
+
+export type UpdateBoatPayload = Partial<CreateBoatPayload>;
+
+export interface SearchOption {
+  optionId: string;
+  time: string;
+  availableSeats: number;
+  pricePerPassenger: number;
+  totalPrice: number;
+  boats: BoatSummary[];
+  date: string;
+}
+
+export interface SearchResult {
+  route: Route;
+  options: SearchOption[];
+}
+
+export interface SearchPayload {
+  from: string;
+  to: string;
+  date: string;
+  passengers: number;
+}
+
+export type SearchResponse = { results: SearchResult[] };
+
+export interface PaymentPayload {
+  amount: number;
+  method: "card" | "upi";
+  bookingReference: string;
+  customerName: string;
+  routeId: string;
+  card?: {
+    name: string;
+    number: string;
+    expiry: string;
+    cvv: string;
+  };
+  upi?: {
+    id: string;
+  };
+}
+
+export interface PaymentResponse {
+  id: string;
+  status: string;
+  amount: number;
+  method: "card" | "upi";
+  bookingReference: string;
+  customerName: string;
+  routeId: string;
+  processedAt: string;
+  cardLast4: string | null;
+  upiId: string | null;
+  message: string;
+}
+
+export const fetchRoutes = () => apiFetch<Route[]>("/routes");
+export const fetchRouteById = (id: string) => apiFetch<Route>(`/routes/${id}`);
+export const fetchLocations = () => apiFetch<LocationResponse>("/routes/locations");
+
+export const createRouteApi = (payload: CreateRoutePayload) =>
+  apiFetch<Route>("/routes", { method: "POST", body: JSON.stringify(payload) });
+
+export const updateRouteApi = (id: string, payload: UpdateRoutePayload) =>
+  apiFetch<Route>(`/routes/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+
+export const updateRoutePriceApi = (id: string, basePrice: number) =>
+  apiFetch<Route>(`/routes/${id}/price`, { method: "PATCH", body: JSON.stringify({ basePrice }) });
+
+export const fetchBoats = () => apiFetch<Boat[]>("/boats");
+export const createBoatApi = (payload: CreateBoatPayload) =>
+  apiFetch<Boat>("/boats", { method: "POST", body: JSON.stringify(payload) });
+
+export const updateBoatApi = (id: string, payload: UpdateBoatPayload) =>
+  apiFetch<Boat>(`/boats/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+
+export const deleteBoatApi = (id: string) => apiFetch<void>(`/boats/${id}`, { method: "DELETE" });
+export const deleteRouteApi = (id: string) => apiFetch<void>(`/routes/${id}`, { method: "DELETE" });
+
+export const searchAvailabilityApi = (payload: SearchPayload) =>
+  apiFetch<SearchResponse>("/search", { method: "POST", body: JSON.stringify(payload) }).then((res) => res.results);
+
+export const submitPaymentApi = (payload: PaymentPayload) =>
+  apiFetch<PaymentResponse>("/payments", { method: "POST", body: JSON.stringify(payload) });
