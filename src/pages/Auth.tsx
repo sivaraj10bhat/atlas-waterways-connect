@@ -45,6 +45,8 @@ const Auth = () => {
   const navigate = useNavigate();
 
   const [loginData, setLoginData] = useState({ email: "", password: "" });
+  const [isAdminLogin, setIsAdminLogin] = useState(false);
+  const [adminCreds, setAdminCreds] = useState({ adminNo: "", pin: "" });
   const [signupData, setSignupData] = useState({
     name: "",
     email: "",
@@ -54,15 +56,51 @@ const Auth = () => {
   });
 
   useEffect(() => {
-    // If already logged in, redirect to dashboard
-    const session = localStorage.getItem(SESSION_KEY);
-    if (session) {
-      navigate("/dashboard");
+    // If already logged in, redirect appropriately
+    const sessionRaw = localStorage.getItem(SESSION_KEY);
+    if (sessionRaw) {
+      const s = JSON.parse(sessionRaw);
+      if (s.isAdmin) navigate("/admin");
+      else navigate("/dashboard");
     }
   }, [navigate]);
 
+  // Admin helpers
+  const ADMINS_KEY = "atlas_admins";
+  const loadAdmins = () => {
+    try {
+      const raw = localStorage.getItem(ADMINS_KEY);
+      if (!raw) return [];
+      return JSON.parse(raw);
+    } catch (e) {
+      return [];
+    }
+  };
+  const saveAdmins = (admins: any[]) => localStorage.setItem(ADMINS_KEY, JSON.stringify(admins));
+  // seed default admin if none
+  useEffect(() => {
+    const admins = loadAdmins();
+    if (!admins || admins.length === 0) {
+      saveAdmins([{ adminNo: "admin", pin: "1234", name: "Administrator" }]);
+    }
+  }, []);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAdminLogin) {
+      const admins = loadAdmins();
+      const found = admins.find((a: any) => a.adminNo === adminCreds.adminNo && a.pin === adminCreds.pin);
+      if (!found) {
+        toast.error("Invalid admin credentials");
+        return;
+      }
+      const session = { name: found.name, email: "admin@local", isAdmin: true, adminNo: found.adminNo };
+      setSession(session as any);
+      toast.success("Signed in as admin");
+      navigate("/admin");
+      return;
+    }
+
     const users = loadUsers();
     const found = users.find((u) => u.email.toLowerCase() === loginData.email.toLowerCase());
     if (!found) {
@@ -132,36 +170,53 @@ const Auth = () => {
 
             <TabsContent value="login" className="space-y-4 mt-6">
               <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <Label htmlFor="login-email">Email</Label>
-                  <Input
-                    id="login-email"
-                    type="email"
-                    required
-                    value={loginData.email}
-                    onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                    placeholder="your@email.com"
-                    className="mt-1.5"
-                  />
+                <div className="flex items-center gap-2">
+                  <input id="admin-toggle" type="checkbox" checked={isAdminLogin} onChange={(e) => setIsAdminLogin(e.target.checked)} />
+                  <Label htmlFor="admin-toggle">Admin login</Label>
                 </div>
-                <div>
-                  <Label htmlFor="login-password">Password</Label>
-                  <Input
-                    id="login-password"
-                    type="password"
-                    required
-                    value={loginData.password}
-                    onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                    placeholder="••••••••"
-                    className="mt-1.5"
-                  />
-                </div>
-                <Button type="button" variant="link" className="px-0 text-sm">
-                  Forgot password?
-                </Button>
-                <Button type="submit" className="w-full" size="lg">
-                  Sign In
-                </Button>
+
+                {isAdminLogin ? (
+                  <>
+                    <div>
+                      <Label htmlFor="admin-no">Admin Number</Label>
+                      <Input id="admin-no" value={adminCreds.adminNo} onChange={(e) => setAdminCreds({ ...adminCreds, adminNo: e.target.value })} required />
+                    </div>
+                    <div>
+                      <Label htmlFor="admin-pin">PIN</Label>
+                      <Input id="admin-pin" type="password" value={adminCreds.pin} onChange={(e) => setAdminCreds({ ...adminCreds, pin: e.target.value })} required />
+                    </div>
+                    <Button type="submit" className="w-full" size="lg">Sign In as Admin</Button>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <Label htmlFor="login-email">Email</Label>
+                      <Input
+                        id="login-email"
+                        type="email"
+                        required
+                        value={loginData.email}
+                        onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                        placeholder="your@email.com"
+                        className="mt-1.5"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="login-password">Password</Label>
+                      <Input
+                        id="login-password"
+                        type="password"
+                        required
+                        value={loginData.password}
+                        onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                        placeholder="••••••••"
+                        className="mt-1.5"
+                      />
+                    </div>
+                    <Button type="button" variant="link" className="px-0 text-sm">Forgot password?</Button>
+                    <Button type="submit" className="w-full" size="lg">Sign In</Button>
+                  </>
+                )}
               </form>
             </TabsContent>
 
