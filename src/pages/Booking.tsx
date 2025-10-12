@@ -110,7 +110,13 @@ const Booking = () => {
       bookingReference: `BK-${Date.now()}`,
       customerName: card.name || "Guest",
       routeId: selected.result.route.id,
-      card: method === "card" ? card : undefined,
+      card:
+        method === "card"
+          ? {
+              ...card,
+              number: card.number.replace(/\s+/g, ""),
+            }
+          : undefined,
       upi: method === "upi" ? upi : undefined,
     };
 
