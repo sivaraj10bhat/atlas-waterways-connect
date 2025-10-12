@@ -18,15 +18,22 @@ const defaultHeaders: HeadersInit = {
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const candidates: string[] = [];
-  if (OVERRIDE_BASE) {
+  // If OVERRIDE_BASE is configured, use it only when it's not a localhost address when running in a remote browser preview.
+  const isLocalOverride = OVERRIDE_BASE && /localhost|127\.0\.0\.1/.test(OVERRIDE_BASE);
+  const runningRemotely = typeof window !== "undefined" && !/localhost|127\.0\.0\.1/.test(window.location.hostname);
+
+  if (OVERRIDE_BASE && !(isLocalOverride && runningRemotely)) {
     candidates.push(`${OVERRIDE_BASE.replace(/\/+$/, "")}${path}`);
   }
+
   // relative path (letting browser/proxy handle it)
   candidates.push(`${API_BASE}${path}`);
+
   // absolute origin + api
   if (typeof window !== "undefined" && window.location) {
     candidates.push(`${window.location.origin.replace(/\/+$/, "")}${API_BASE}${path}`);
   }
+
   // local dev fallback
   candidates.push(`http://localhost:4000${path}`);
 
