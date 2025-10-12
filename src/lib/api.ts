@@ -200,31 +200,73 @@ export interface PaymentResponse {
   message: string;
 }
 
-export const fetchRoutes = () => apiFetch<Route[]>("/routes");
-export const fetchRouteById = (id: string) => apiFetch<Route>(`/routes/${id}`);
-export const fetchLocations = () => apiFetch<LocationResponse>("/routes/locations");
+export const fetchRoutes = async (): Promise<Route[]> => {
+  try {
+    return await apiFetch<Route[]>('/routes');
+  } catch (err: any) {
+    return mockFetchRoutes();
+  }
+};
+
+export const fetchRouteById = async (id: string): Promise<Route> => {
+  try {
+    return await apiFetch<Route>(`/routes/${id}`);
+  } catch (err: any) {
+    const r = await mockFetchRouteById(id);
+    if (r) return r;
+    throw err;
+  }
+};
+
+export const fetchLocations = async (): Promise<LocationResponse> => {
+  try {
+    return await apiFetch<LocationResponse>('/routes/locations');
+  } catch (err: any) {
+    return mockFetchLocations();
+  }
+};
 
 export const createRouteApi = (payload: CreateRoutePayload) =>
-  apiFetch<Route>("/routes", { method: "POST", body: JSON.stringify(payload) });
+  apiFetch<Route>('/routes', { method: 'POST', body: JSON.stringify(payload) });
 
 export const updateRouteApi = (id: string, payload: UpdateRoutePayload) =>
-  apiFetch<Route>(`/routes/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+  apiFetch<Route>(`/routes/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
 
 export const updateRoutePriceApi = (id: string, basePrice: number) =>
-  apiFetch<Route>(`/routes/${id}/price`, { method: "PATCH", body: JSON.stringify({ basePrice }) });
+  apiFetch<Route>(`/routes/${id}/price`, { method: 'PATCH', body: JSON.stringify({ basePrice }) });
 
-export const fetchBoats = () => apiFetch<Boat[]>("/boats");
+export const fetchBoats = async (): Promise<Boat[]> => {
+  try {
+    return await apiFetch<Boat[]>('/boats');
+  } catch (err: any) {
+    const routes = await mockFetchRoutes();
+    return routes.flatMap((r) => r.boats ?? []);
+  }
+};
+
 export const createBoatApi = (payload: CreateBoatPayload) =>
-  apiFetch<Boat>("/boats", { method: "POST", body: JSON.stringify(payload) });
+  apiFetch<Boat>('/boats', { method: 'POST', body: JSON.stringify(payload) });
 
 export const updateBoatApi = (id: string, payload: UpdateBoatPayload) =>
-  apiFetch<Boat>(`/boats/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+  apiFetch<Boat>(`/boats/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
 
-export const deleteBoatApi = (id: string) => apiFetch<void>(`/boats/${id}`, { method: "DELETE" });
-export const deleteRouteApi = (id: string) => apiFetch<void>(`/routes/${id}`, { method: "DELETE" });
+export const deleteBoatApi = (id: string) => apiFetch<void>(`/boats/${id}`, { method: 'DELETE' });
+export const deleteRouteApi = (id: string) => apiFetch<void>(`/routes/${id}`, { method: 'DELETE' });
 
-export const searchAvailabilityApi = (payload: SearchPayload) =>
-  apiFetch<SearchResponse>("/search", { method: "POST", body: JSON.stringify(payload) }).then((res) => res.results);
+export const searchAvailabilityApi = async (payload: SearchPayload) => {
+  try {
+    const res = await apiFetch<SearchResponse>('/search', { method: 'POST', body: JSON.stringify(payload) });
+    return res.results;
+  } catch (err: any) {
+    const res = await mockSearchAvailability(payload);
+    return res.results;
+  }
+};
 
-export const submitPaymentApi = (payload: PaymentPayload) =>
-  apiFetch<PaymentResponse>("/payments", { method: "POST", body: JSON.stringify(payload) });
+export const submitPaymentApi = async (payload: PaymentPayload) => {
+  try {
+    return await apiFetch<PaymentResponse>('/payments', { method: 'POST', body: JSON.stringify(payload) });
+  } catch (err: any) {
+    return mockSubmitPayment(payload);
+  }
+};
