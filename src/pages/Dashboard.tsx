@@ -1,18 +1,20 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Anchor, Calendar, MapPin, User, LogOut, Ticket } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { toast } from "sonner";
+
+const SESSION_KEY = "atlas_session";
 
 const Dashboard = () => {
+  const navigate = useNavigate();
+
   // Mock user data - will be replaced with actual auth
-  const user = {
-    name: "Guest User",
-    email: "guest@example.com",
-    phone: "+91 98765 43210",
-  };
+  const sessionRaw = localStorage.getItem(SESSION_KEY);
+  const user = sessionRaw ? JSON.parse(sessionRaw) : { name: "Guest User", email: "guest@example.com", phone: "+91 98765 43210" };
 
   const upcomingBookings = [
     {
