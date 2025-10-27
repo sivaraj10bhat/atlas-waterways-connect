@@ -1,7 +1,8 @@
 import * as memory from "./store.js";
-import * as db from "./supabase-db.js";
+import * as supabaseDb from "./supabase-db.js";
+import * as localDb from "./local-db.js";
 
-const useDb = Boolean(process.env.DATA_BACKEND?.toLowerCase?.() === "supabase" && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+const backend = (process.env.DATA_BACKEND || "").toLowerCase();
 
 // Wrap sync memory functions to async to have a consistent async API
 const wrap = (fn) => async (...args) => Promise.resolve(fn(...args));
@@ -24,7 +25,14 @@ const memoryAsync = {
   listPayments: wrap(memory.listPayments),
 };
 
-const impl = useDb ? db : memoryAsync;
+let impl;
+if (backend === "supabase") {
+  impl = supabaseDb;
+} else if (backend === "local") {
+  impl = localDb;
+} else {
+  impl = memoryAsync;
+}
 
 export const listRoutesDetailed = impl.listRoutesDetailed;
 export const getRouteDetailed = impl.getRouteDetailed;
