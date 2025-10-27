@@ -1,0 +1,324 @@
+{
+  "routes": [
+    {
+      "id": "route-ernakulam-vypeen",
+      "name": "Ernakulam to Vypeen",
+      "departure": "Ernakulam Main Jetty",
+      "arrival": "Vypeen Ferry Terminal",
+      "distanceKm": 8,
+      "durationMinutes": 25,
+      "basePrice": 50,
+      "frequency": "Every 30 minutes",
+      "description": "Experience the bustling harbour views while crossing from mainland Ernakulam to the island of Vypeen. This commuter favourite combines efficiency with scenic vistas of Kochi's skyline.",
+      "imageKey": "ferry-1",
+      "boatIds": [
+        "boat-kerala-pride",
+        "boat-backwater-express"
+      ],
+      "schedule": [
+        {
+          "time": "06:00 AM",
+          "availableSeats": 220
+        },
+        {
+          "time": "08:00 AM",
+          "availableSeats": 194
+        },
+        {
+          "time": "10:00 AM",
+          "availableSeats": 167
+        },
+        {
+          "time": "12:00 PM",
+          "availableSeats": 141
+        },
+        {
+          "time": "02:00 PM",
+          "availableSeats": 114
+        },
+        {
+          "time": "04:00 PM",
+          "availableSeats": 88
+        },
+        {
+          "time": "06:00 PM",
+          "availableSeats": 77
+        }
+      ]
+    },
+    {
+      "id": "route-fortkochi-mattancherry",
+      "name": "Fort Kochi to Mattancherry",
+      "departure": "Fort Kochi Pier",
+      "arrival": "Mattancherry Jetty",
+      "distanceKm": 5,
+      "durationMinutes": 15,
+      "basePrice": 30,
+      "frequency": "Every 20 minutes",
+      "description": "Sail between two heritage quarters of Kochi packed with colonial architecture, art cafés, and spice markets. Perfect for visitors exploring cultural landmarks in a single trip.",
+      "imageKey": "ferry-2",
+      "boatIds": [
+        "boat-coconut-cruiser"
+      ],
+      "schedule": [
+        {
+          "time": "06:00 AM",
+          "availableSeats": 160
+        },
+        {
+          "time": "08:00 AM",
+          "availableSeats": 141
+        },
+        {
+          "time": "10:00 AM",
+          "availableSeats": 122
+        },
+        {
+          "time": "12:00 PM",
+          "availableSeats": 102
+        },
+        {
+          "time": "02:00 PM",
+          "availableSeats": 83
+        },
+        {
+          "time": "04:00 PM",
+          "availableSeats": 64
+        },
+        {
+          "time": "06:00 PM",
+          "availableSeats": 56
+        }
+      ]
+    },
+    {
+      "id": "route-alappuzha-kottayam",
+      "name": "Alappuzha to Kottayam",
+      "departure": "Alappuzha Boat Jetty",
+      "arrival": "Kottayam Kodimatha",
+      "distanceKm": 35,
+      "durationMinutes": 90,
+      "basePrice": 150,
+      "frequency": "Every 2 hours",
+      "description": "Cruise through the famed Kuttanad backwaters on a longer inter-district service linking Alappuzha and Kottayam. Spot lush paddy fields, houseboats, and village life along the waterways.",
+      "imageKey": "ferry-3",
+      "boatIds": [
+        "boat-arabian-queen",
+        "boat-vembanad-voyager"
+      ],
+      "schedule": [
+        {
+          "time": "06:00 AM",
+          "availableSeats": 190
+        },
+        {
+          "time": "08:00 AM",
+          "availableSeats": 167
+        },
+        {
+          "time": "10:00 AM",
+          "availableSeats": 144
+        },
+        {
+          "time": "12:00 PM",
+          "availableSeats": 122
+        },
+        {
+          "time": "02:00 PM",
+          "availableSeats": 99
+        },
+        {
+          "time": "04:00 PM",
+          "availableSeats": 76
+        },
+        {
+          "time": "06:00 PM",
+          "availableSeats": 67
+        }
+      ]
+    },
+    {
+      "id": "route-kollam-alappuzha",
+      "name": "Kollam to Alappuzha",
+      "departure": "Kollam KSWTD Jetty",
+      "arrival": "Alappuzha Boat Jetty",
+      "distanceKm": 42,
+      "durationMinutes": 110,
+      "basePrice": 200,
+      "frequency": "Twice daily",
+      "description": "One of Kerala's classic backwater journeys that links Kollam with Alappuzha. Ideal for leisure travellers keen on an immersive experience across lakes, canals, and rivers.",
+      "imageKey": "ferry-1",
+      "boatIds": [
+        "boat-malabar-star"
+      ],
+      "schedule": [
+        {
+          "time": "06:00 AM",
+          "availableSeats": 200
+        },
+        {
+          "time": "08:00 AM",
+          "availableSeats": 176
+        },
+        {
+          "time": "10:00 AM",
+          "availableSeats": 152
+        },
+        {
+          "time": "12:00 PM",
+          "availableSeats": 128
+        },
+        {
+          "time": "02:00 PM",
+          "availableSeats": 104
+        },
+        {
+          "time": "04:00 PM",
+          "availableSeats": 80
+        },
+        {
+          "time": "06:00 PM",
+          "availableSeats": 70
+        }
+      ]
+    },
+    {
+      "id": "route-munambam-azhikkal",
+      "name": "Munambam to Azhikkal",
+      "departure": "Munambam Ferry Point",
+      "arrival": "Azhikkal Terminal",
+      "distanceKm": 12,
+      "durationMinutes": 35,
+      "basePrice": 75,
+      "frequency": "Every hour",
+      "description": "Connect the fishing harbours of Munambam and Azhikkal through breezy coastal waters. Popular among locals transporting produce as well as day travellers seeking sea views.",
+      "imageKey": "ferry-2",
+      "boatIds": [
+        "boat-kerala-pride"
+      ],
+      "schedule": [
+        {
+          "time": "06:00 AM",
+          "availableSeats": 220
+        },
+        {
+          "time": "08:00 AM",
+          "availableSeats": 194
+        },
+        {
+          "time": "10:00 AM",
+          "availableSeats": 167
+        },
+        {
+          "time": "12:00 PM",
+          "availableSeats": 141
+        },
+        {
+          "time": "02:00 PM",
+          "availableSeats": 114
+        },
+        {
+          "time": "04:00 PM",
+          "availableSeats": 88
+        },
+        {
+          "time": "06:00 PM",
+          "availableSeats": 77
+        }
+      ]
+    }
+  ],
+  "boats": [
+    {
+      "id": "boat-kerala-pride",
+      "name": "MV Kerala Pride",
+      "type": "Standard",
+      "capacity": 220,
+      "amenities": [
+        "AC Cabin",
+        "Restrooms",
+        "Cafeteria"
+      ],
+      "status": "operational",
+      "routeIds": [
+        "route-ernakulam-vypeen",
+        "route-munambam-azhikkal"
+      ]
+    },
+    {
+      "id": "boat-backwater-express",
+      "name": "MV Backwater Express",
+      "type": "Express",
+      "capacity": 180,
+      "amenities": [
+        "AC Cabin",
+        "Premium Seating",
+        "WiFi"
+      ],
+      "status": "operational",
+      "routeIds": [
+        "route-ernakulam-vypeen"
+      ]
+    },
+    {
+      "id": "boat-coconut-cruiser",
+      "name": "MV Coconut Cruiser",
+      "type": "Standard",
+      "capacity": 160,
+      "amenities": [
+        "Restrooms",
+        "Onboard Snacks"
+      ],
+      "status": "operational",
+      "routeIds": [
+        "route-fortkochi-mattancherry"
+      ]
+    },
+    {
+      "id": "boat-arabian-queen",
+      "name": "MV Arabian Queen",
+      "type": "Luxury",
+      "capacity": 190,
+      "amenities": [
+        "AC Cabin",
+        "Observation Deck",
+        "WiFi",
+        "Cafeteria"
+      ],
+      "status": "maintenance",
+      "routeIds": [
+        "route-alappuzha-kottayam"
+      ]
+    },
+    {
+      "id": "boat-vembanad-voyager",
+      "name": "MV Vembanad Voyager",
+      "type": "Express",
+      "capacity": 170,
+      "amenities": [
+        "AC Cabin",
+        "Recliner Seats",
+        "Audio Guide"
+      ],
+      "status": "operational",
+      "routeIds": [
+        "route-alappuzha-kottayam"
+      ]
+    },
+    {
+      "id": "boat-malabar-star",
+      "name": "MV Malabar Star",
+      "type": "Standard",
+      "capacity": 200,
+      "amenities": [
+        "Restrooms",
+        "Open Deck"
+      ],
+      "status": "operational",
+      "routeIds": [
+        "route-kollam-alappuzha"
+      ]
+    }
+  ],
+  "payments": []
+}
