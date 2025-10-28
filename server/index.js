@@ -9,6 +9,15 @@ import searchRouter from "./routes/search.js";
 const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
 
+// initialize database if required
+import { initDatabase } from "./database/init.js";
+try {
+  initDatabase();
+  console.log('Database initialized');
+} catch (err) {
+  console.warn('Database init error:', err.message);
+}
+
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
