@@ -23,6 +23,8 @@ export function initDatabase() {
     password_hash TEXT NOT NULL,
     user_type TEXT NOT NULL DEFAULT 'customer',
     email_verified INTEGER NOT NULL DEFAULT 0,
+    otp_code TEXT,
+    otp_expires TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
