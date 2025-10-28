@@ -36,8 +36,10 @@ app.use("/api/search", searchRouter);
 
 import authRouter from "./routes/auth.js";
 import bookingsRouter from "./routes/bookings.js";
+import adminRouter from "./routes/admin.js";
 app.use('/api/auth', authRouter);
 app.use('/api/bookings', bookingsRouter);
+app.use('/api/admin', adminRouter);
 
 app.use("/api/*", (req, res) => {
   res.status(404).json({ message: "Not found" });
