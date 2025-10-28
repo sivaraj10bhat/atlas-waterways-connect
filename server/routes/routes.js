@@ -13,7 +13,7 @@ import {
   updateRoutePrice,
   deleteRoute,
   listLocations,
-} from "../data/store.js";
+} from "../models/route.model.js";
 
 const router = Router();
 
