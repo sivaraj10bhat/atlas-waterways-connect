@@ -90,9 +90,10 @@ export const createRoute = async (data) => {
 };
 
 export const updateRoute = async (id, updates) => {
-  const existing = db.prepare("SELECT * FROM ferry_routes WHERE route_id = ?").get(id);
+  const d = await ensureDb();
+  const existing = d.prepare("SELECT * FROM ferry_routes WHERE route_id = ?").get(id);
   if (!existing) return null;
-  const stmt = db.prepare(
+  const stmt = d.prepare(
     `UPDATE ferry_routes SET departure_port = coalesce(?, departure_port), arrival_port = coalesce(?, arrival_port), distance_km = coalesce(?, distance_km), duration_minutes = coalesce(?, duration_minutes), base_fare = coalesce(?, base_fare), status = coalesce(?, status) WHERE route_id = ?`
   );
   stmt.run(updates.departure ?? updates.departure_port, updates.arrival ?? updates.arrival_port, updates.distanceKm ?? updates.distance_km, updates.durationMinutes ?? updates.duration_minutes, updates.basePrice ?? updates.base_fare, updates.status, id);
@@ -100,19 +101,22 @@ export const updateRoute = async (id, updates) => {
 };
 
 export const updateRoutePrice = async (id, basePrice) => {
-  const r = db.prepare("SELECT * FROM ferry_routes WHERE route_id = ?").get(id);
+  const d = await ensureDb();
+  const r = d.prepare("SELECT * FROM ferry_routes WHERE route_id = ?").get(id);
   if (!r) return null;
-  db.prepare("UPDATE ferry_routes SET base_fare = ? WHERE route_id = ?").run(basePrice, id);
+  d.prepare("UPDATE ferry_routes SET base_fare = ? WHERE route_id = ?").run(basePrice, id);
   return await getRouteDetailed(id);
 };
 
 export const deleteRoute = async (id) => {
-  const info = db.prepare("DELETE FROM ferry_routes WHERE route_id = ?").run(id);
+  const d = await ensureDb();
+  const info = d.prepare("DELETE FROM ferry_routes WHERE route_id = ?").run(id);
   return info.changes > 0;
 };
 
 export const listLocations = async () => {
-  const rows = db.prepare("SELECT departure_port, arrival_port FROM ferry_routes").all();
+  const d = await ensureDb();
+  const rows = d.prepare("SELECT departure_port, arrival_port FROM ferry_routes").all();
   const departures = Array.from(new Set(rows.map((r) => r.departure_port))).sort();
   const arrivals = Array.from(new Set(rows.map((r) => r.arrival_port))).sort();
   const all = Array.from(new Set([...departures, ...arrivals])).sort();
@@ -120,38 +124,44 @@ export const listLocations = async () => {
 };
 
 export const listBoatsDetailed = async () => {
-  const rows = db.prepare("SELECT * FROM ferries ORDER BY ferry_name").all();
+  const d = await ensureDb();
+  const rows = d.prepare("SELECT * FROM ferries ORDER BY ferry_name").all();
   return rows.map((b) => ({ id: b.ferry_id, name: b.ferry_name, type: b.status, capacity: b.total_capacity, amenities: [], status: b.status, routeIds: [] }));
 };
 
 export const getBoatDetailed = async (id) => {
-  const b = db.prepare("SELECT * FROM ferries WHERE ferry_id = ?").get(id);
+  const d = await ensureDb();
+  const b = d.prepare("SELECT * FROM ferries WHERE ferry_id = ?").get(id);
   if (!b) return null;
   return { id: b.ferry_id, name: b.ferry_name, type: b.status, capacity: b.total_capacity, amenities: [], status: b.status, routeIds: [] };
 };
 
 export const createBoat = async (data) => {
+  const d = await ensureDb();
   const id = data.id ?? data.ferry_id ?? randomUUID();
-  db.prepare(`INSERT INTO ferries (ferry_id, ferry_name, ferry_number, total_capacity, available_seats, status) VALUES (?, ?, ?, ?, ?, ?)`)
+  d.prepare(`INSERT INTO ferries (ferry_id, ferry_name, ferry_number, total_capacity, available_seats, status) VALUES (?, ?, ?, ?, ?, ?)`)
     .run(id, data.name ?? data.ferry_name, data.number ?? data.ferry_number ?? null, data.capacity ?? data.total_capacity ?? 0, data.availableSeats ?? data.available_seats ?? (data.capacity ?? data.total_capacity ?? 0), data.status ?? 'operational');
   return await getBoatDetailed(id);
 };
 
 export const updateBoat = async (id, updates) => {
-  const b = db.prepare("SELECT * FROM ferries WHERE ferry_id = ?").get(id);
+  const d = await ensureDb();
+  const b = d.prepare("SELECT * FROM ferries WHERE ferry_id = ?").get(id);
   if (!b) return null;
-  db.prepare(`UPDATE ferries SET ferry_name = coalesce(?, ferry_name), ferry_number = coalesce(?, ferry_number), total_capacity = coalesce(?, total_capacity), available_seats = coalesce(?, available_seats), status = coalesce(?, status) WHERE ferry_id = ?`).run(updates.name, updates.number, updates.capacity, updates.availableSeats, updates.status, id);
+  d.prepare(`UPDATE ferries SET ferry_name = coalesce(?, ferry_name), ferry_number = coalesce(?, ferry_number), total_capacity = coalesce(?, total_capacity), available_seats = coalesce(?, available_seats), status = coalesce(?, status) WHERE ferry_id = ?`).run(updates.name, updates.number, updates.capacity, updates.availableSeats, updates.status, id);
   return await getBoatDetailed(id);
 };
 
 export const deleteBoat = async (id) => {
-  const info = db.prepare("DELETE FROM ferries WHERE ferry_id = ?").run(id);
+  const d = await ensureDb();
+  const info = d.prepare("DELETE FROM ferries WHERE ferry_id = ?").run(id);
   return info.changes > 0;
 };
 
 export const searchAvailability = async ({ from, to, date, passengers }) => {
+  const d = await ensureDb();
   // find matching routes
-  const routes = db.prepare("SELECT * FROM ferry_routes WHERE lower(departure_port)=lower(?) AND lower(arrival_port)=lower(?)").all(from, to);
+  const routes = d.prepare("SELECT * FROM ferry_routes WHERE lower(departure_port)=lower(?) AND lower(arrival_port)=lower(?)").all(from, to);
   return routes.map((route) => ({
     route: { id: route.route_id, name: `${route.departure_port} → ${route.arrival_port}`, departure: route.departure_port, arrival: route.arrival_port, basePrice: route.base_fare, schedule: [] },
     options: [],
@@ -159,10 +169,11 @@ export const searchAvailability = async ({ from, to, date, passengers }) => {
 };
 
 export const recordPayment = async (payment) => {
+  const d = await ensureDb();
   const id = payment.id ?? randomUUID();
-  db.prepare(`INSERT INTO payments (payment_id, booking_id, user_id, amount, payment_method, payment_status, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+  d.prepare(`INSERT INTO payments (payment_id, booking_id, user_id, amount, payment_method, payment_status, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?)`)
     .run(id, payment.bookingId ?? payment.booking_id, payment.userId ?? payment.user_id, payment.amount, payment.method ?? payment.payment_method, payment.status ?? payment.payment_status ?? 'success', payment.transactionId ?? payment.transaction_id ?? null);
-  const row = db.prepare("SELECT * FROM payments WHERE payment_id = ?").get(id);
+  const row = d.prepare("SELECT * FROM payments WHERE payment_id = ?").get(id);
   return {
     id: row.payment_id,
     bookingId: row.booking_id,
@@ -176,53 +187,61 @@ export const recordPayment = async (payment) => {
 };
 
 export const listPayments = async () => {
-  const rows = db.prepare("SELECT * FROM payments ORDER BY payment_date DESC").all();
+  const d = await ensureDb();
+  const rows = d.prepare("SELECT * FROM payments ORDER BY payment_date DESC").all();
   return rows.map((r) => ({ id: r.payment_id, bookingId: r.booking_id, userId: r.user_id, amount: r.amount, method: r.payment_method, status: r.payment_status, transactionId: r.transaction_id, paymentDate: r.payment_date }));
 };
 
 // user helpers
 export const getAllUsers = async () => {
-  return db.prepare('SELECT * FROM users ORDER BY created_at DESC').all();
+  const d = await ensureDb();
+  return d.prepare('SELECT * FROM users ORDER BY created_at DESC').all();
 };
 
 export const getUserById = async (id) => {
-  return db.prepare('SELECT * FROM users WHERE user_id = ?').get(id);
+  const d = await ensureDb();
+  return d.prepare('SELECT * FROM users WHERE user_id = ?').get(id);
 };
 
 export const getUserByEmail = async (email) => {
-  return db.prepare('SELECT * FROM users WHERE lower(email)=lower(?)').get(email);
+  const d = await ensureDb();
+  return d.prepare('SELECT * FROM users WHERE lower(email)=lower(?)').get(email);
 };
 
 export const createUser = async ({ user_id, full_name, email, phone, password_hash, user_type, email_verified, otp_code, otp_expires }) => {
+  const d = await ensureDb();
   const id = user_id || randomUUID();
-  db.prepare(`INSERT INTO users (user_id, full_name, email, phone, password_hash, user_type, email_verified, otp_code, otp_expires) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  d.prepare(`INSERT INTO users (user_id, full_name, email, phone, password_hash, user_type, email_verified, otp_code, otp_expires) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(id, full_name, email, phone, password_hash, user_type || 'customer', email_verified ? 1 : 0, otp_code ?? null, otp_expires ?? null);
   return getUserById(id);
 };
 
 export const updateUser = async (id, updates) => {
-  const stmt = db.prepare(`UPDATE users SET full_name = coalesce(?, full_name), phone = coalesce(?, phone), password_hash = coalesce(?, password_hash), user_type = coalesce(?, user_type), email_verified = coalesce(?, email_verified), otp_code = ?, otp_expires = ?, updated_at = datetime('now') WHERE user_id = ?`);
+  const d = await ensureDb();
+  const stmt = d.prepare(`UPDATE users SET full_name = coalesce(?, full_name), phone = coalesce(?, phone), password_hash = coalesce(?, password_hash), user_type = coalesce(?, user_type), email_verified = coalesce(?, email_verified), otp_code = ?, otp_expires = ?, updated_at = datetime('now') WHERE user_id = ?`);
   stmt.run(updates.full_name, updates.phone, updates.password_hash, updates.user_type, updates.email_verified, updates.otp_code ?? null, updates.otp_expires ?? null, id);
   return getUserById(id);
 };
 
 export const deleteUser = async (id) => {
-  const info = db.prepare('DELETE FROM users WHERE user_id = ?').run(id);
+  const d = await ensureDb();
+  const info = d.prepare('DELETE FROM users WHERE user_id = ?').run(id);
   return info.changes > 0;
 };
 
 // Booking transaction with seat locking (simple approach)
 export const createBookingTransaction = async ({ userId, routeId, ferryId, travelDate, travelTime, passengerCount, totalAmount, bookingReference }) => {
+  const d = await ensureDb();
   const bookingId = randomUUID();
-  const tx = db.transaction(() => {
+  const tx = d.transaction(() => {
     // check available seats
-    const ferry = db.prepare("SELECT available_seats FROM ferries WHERE ferry_id = ?").get(ferryId);
+    const ferry = d.prepare("SELECT available_seats FROM ferries WHERE ferry_id = ?").get(ferryId);
     if (!ferry) throw new Error("Ferry not found");
     if (ferry.available_seats < passengerCount) throw new Error("Not enough seats available");
     // decrement seats
-    db.prepare("UPDATE ferries SET available_seats = available_seats - ? WHERE ferry_id = ?").run(passengerCount, ferryId);
+    d.prepare("UPDATE ferries SET available_seats = available_seats - ? WHERE ferry_id = ?").run(passengerCount, ferryId);
     // insert booking
-    db.prepare(`INSERT INTO bookings (booking_id, user_id, route_id, ferry_id, travel_date, travel_time, passenger_count, total_amount, booking_status, booking_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    d.prepare(`INSERT INTO bookings (booking_id, user_id, route_id, ferry_id, travel_date, travel_time, passenger_count, total_amount, booking_status, booking_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(bookingId, userId, routeId, ferryId, travelDate, travelTime, passengerCount, totalAmount, 'confirmed', bookingReference);
   });
 
@@ -232,7 +251,7 @@ export const createBookingTransaction = async ({ userId, routeId, ferryId, trave
     throw err;
   }
 
-  const booking = db.prepare("SELECT * FROM bookings WHERE booking_id = ?").get(bookingId);
+  const booking = d.prepare("SELECT * FROM bookings WHERE booking_id = ?").get(bookingId);
   return booking;
 };
 
