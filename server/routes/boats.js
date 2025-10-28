@@ -7,7 +7,7 @@ import {
   createBoat,
   updateBoat,
   deleteBoat,
-} from "../data/store.js";
+} from "../models/boat.model.js";
 
 const router = Router();
 
