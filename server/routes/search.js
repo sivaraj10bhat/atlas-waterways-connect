@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { searchQuerySchema } from "../utils/validators.js";
-import { searchAvailability } from "../data/store.js";
+import { searchAvailability } from "../models/search.model.js";
 
 const router = Router();
 
