@@ -164,6 +164,37 @@ export const listPayments = async () => {
   return rows.map((r) => ({ id: r.payment_id, bookingId: r.booking_id, userId: r.user_id, amount: r.amount, method: r.payment_method, status: r.payment_status, transactionId: r.transaction_id, paymentDate: r.payment_date }));
 };
 
+// user helpers
+export const getAllUsers = async () => {
+  return db.prepare('SELECT * FROM users ORDER BY created_at DESC').all();
+};
+
+export const getUserById = async (id) => {
+  return db.prepare('SELECT * FROM users WHERE user_id = ?').get(id);
+};
+
+export const getUserByEmail = async (email) => {
+  return db.prepare('SELECT * FROM users WHERE lower(email)=lower(?)').get(email);
+};
+
+export const createUser = async ({ user_id, full_name, email, phone, password_hash, user_type, email_verified, otp_code, otp_expires }) => {
+  const id = user_id || randomUUID();
+  db.prepare(`INSERT INTO users (user_id, full_name, email, phone, password_hash, user_type, email_verified, otp_code, otp_expires) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(id, full_name, email, phone, password_hash, user_type || 'customer', email_verified ? 1 : 0, otp_code ?? null, otp_expires ?? null);
+  return getUserById(id);
+};
+
+export const updateUser = async (id, updates) => {
+  const stmt = db.prepare(`UPDATE users SET full_name = coalesce(?, full_name), phone = coalesce(?, phone), password_hash = coalesce(?, password_hash), user_type = coalesce(?, user_type), email_verified = coalesce(?, email_verified), otp_code = ?, otp_expires = ?, updated_at = datetime('now') WHERE user_id = ?`);
+  stmt.run(updates.full_name, updates.phone, updates.password_hash, updates.user_type, updates.email_verified, updates.otp_code ?? null, updates.otp_expires ?? null, id);
+  return getUserById(id);
+};
+
+export const deleteUser = async (id) => {
+  const info = db.prepare('DELETE FROM users WHERE user_id = ?').run(id);
+  return info.changes > 0;
+};
+
 // Booking transaction with seat locking (simple approach)
 export const createBookingTransaction = async ({ userId, routeId, ferryId, travelDate, travelTime, passengerCount, totalAmount, bookingReference }) => {
   const bookingId = randomUUID();
