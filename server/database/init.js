@@ -26,7 +26,7 @@ export async function initDatabase() {
   CREATE TABLE IF NOT EXISTS users (
     user_id TEXT PRIMARY KEY,
     full_name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
+    email TEXT UNIQUE,
     phone TEXT,
     password_hash TEXT NOT NULL,
     user_type TEXT NOT NULL DEFAULT 'customer',
@@ -35,6 +35,13 @@ export async function initDatabase() {
     otp_expires TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS admin_users (
+    admin_id TEXT PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
   CREATE TABLE IF NOT EXISTS ferry_routes (
