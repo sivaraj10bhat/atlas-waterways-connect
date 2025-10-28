@@ -57,10 +57,10 @@ export const listRoutesDetailed = async () => {
 };
 
 export const getRouteDetailed = async (id) => {
-  const r = db.prepare("SELECT * FROM ferry_routes WHERE route_id = ?").get(id);
+  const d = await ensureDb();
+  const r = d.prepare("SELECT * FROM ferry_routes WHERE route_id = ?").get(id);
   if (!r) return null;
-  const sched = db.prepare("SELECT departure_time AS time, available_seats FROM schedules WHERE route_id = ? ORDER BY departure_time").all(id);
-  // Note: schedules table doesn't have available_seats by schema; skip if absent
+  const sched = d.prepare("SELECT departure_time AS time, NULL as available_seats FROM schedules WHERE route_id = ? ORDER BY departure_time").all(id);
   const schedule = sched.map((s) => ({ time: s.time, availableSeats: s.available_seats ?? null }));
   return {
     id: r.route_id,
