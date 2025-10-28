@@ -80,8 +80,9 @@ export const getRouteDetailed = async (id) => {
 };
 
 export const createRoute = async (data) => {
+  const d = await ensureDb();
   const id = data.id ?? data.route_id ?? randomUUID();
-  db.prepare(
+  d.prepare(
     `INSERT INTO ferry_routes (route_id, departure_port, arrival_port, distance_km, duration_minutes, base_fare, status)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(id, data.departure ?? data.departure_port, data.arrival ?? data.arrival_port, data.distanceKm ?? data.distance_km ?? 0, data.durationMinutes ?? data.duration_minutes ?? 0, data.basePrice ?? data.base_fare ?? 0, data.status ?? 'active');
