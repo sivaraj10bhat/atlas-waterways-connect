@@ -1,10 +1,14 @@
 import express from "express";
 import cors from "cors";
+import { initializeDatabase } from "./database/init.js";
 
 import routesRouter from "./routes/routes.js";
 import boatsRouter from "./routes/boats.js";
 import paymentsRouter from "./routes/payments.js";
 import searchRouter from "./routes/search.js";
+
+// Initialize database
+initializeDatabase();
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
