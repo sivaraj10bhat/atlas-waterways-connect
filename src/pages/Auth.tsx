@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Anchor } from "lucide-react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const Auth = () => {
@@ -18,18 +20,33 @@ const Auth = () => {
     confirmPassword: "",
   });
 
-  const handleLogin = (e: React.FormEvent) => {
+  const navigate = useNavigate();
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.info("Authentication requires Lovable Cloud connection");
+    try {
+      const res = await axios.post('/api/auth/login', { email: loginData.email, password: loginData.password });
+      const token = res.data?.token;
+      if (token) localStorage.setItem('token', token);
+      toast.success('Signed in');
+      navigate('/dashboard');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Login failed');
+    }
   };
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (signupData.password !== signupData.confirmPassword) {
       toast.error("Passwords do not match");
       return;
     }
-    toast.info("Authentication requires Lovable Cloud connection");
+    try {
+      const res = await axios.post('/api/auth/register', { full_name: signupData.name, email: signupData.email, phone: signupData.phone, password: signupData.password });
+      toast.success(res.data?.message || 'Registered. Please check email for OTP.');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Signup failed');
+    }
   };
 
   return (
@@ -79,9 +96,12 @@ const Auth = () => {
                     className="mt-1.5"
                   />
                 </div>
-                <Button type="button" variant="link" className="px-0 text-sm">
-                  Forgot password?
-                </Button>
+                <div className="flex items-center justify-between">
+                  <Button type="button" variant="link" className="px-0 text-sm">
+                    Forgot password?
+                  </Button>
+                  <Link to="/admin-login" className="text-sm text-primary hover:underline">Admin login</Link>
+                </div>
                 <Button type="submit" className="w-full" size="lg">
                   Sign In
                 </Button>
