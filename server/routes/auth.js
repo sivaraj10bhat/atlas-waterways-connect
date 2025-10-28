@@ -69,7 +69,7 @@ router.post('/resend-otp', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// POST /api/auth/login
+// POST /api/auth/login (user)
 router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -82,6 +82,22 @@ router.post('/login', async (req, res, next) => {
     // generate JWT token
     import('jsonwebtoken').then(({ default: jwt }) => {
       const token = jwt.sign({ sub: user.user_id, email: user.email, user_type: user.user_type }, process.env.JWT_SECRET || 'dev-secret', { expiresIn: '7d' });
+      return res.json({ token });
+    }).catch(next);
+  } catch (err) { next(err); }
+});
+
+// POST /api/auth/admin-login
+router.post('/admin-login', async (req, res, next) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password) return res.status(400).json({ message: 'Missing fields' });
+    const admin = db.getAdminByUsername ? await db.getAdminByUsername(username) : null;
+    if (!admin) return res.status(404).json({ message: 'Admin not found' });
+    const match = await bcrypt.compare(password, admin.password_hash);
+    if (!match) return res.status(401).json({ message: 'Invalid credentials' });
+    import('jsonwebtoken').then(({ default: jwt }) => {
+      const token = jwt.sign({ sub: admin.admin_id, username: admin.username, user_type: 'admin' }, process.env.JWT_SECRET || 'dev-secret', { expiresIn: '7d' });
       return res.json({ token });
     }).catch(next);
   } catch (err) { next(err); }
