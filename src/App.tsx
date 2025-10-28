@@ -9,6 +9,8 @@ import RouteDetail from "./pages/RouteDetail";
 import Booking from "./pages/Booking";
 import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
+import AdminAuth from "./pages/AdminAuth";
+import AdminDashboard from "./pages/AdminDashboard";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 
