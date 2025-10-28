@@ -1,12 +1,20 @@
-import Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
 
 const DB_PATH = process.env.DB_PATH || path.resolve(process.cwd(), "database/ferry_system.db");
 
-export function initDatabase() {
+export async function initDatabase() {
   // ensure folder exists
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
+  let Database;
+  try {
+    const mod = await import('better-sqlite3');
+    Database = mod.default || mod;
+  } catch (err) {
+    console.warn('better-sqlite3 not installed; skipping DB init:', err?.message || err);
+    return null;
+  }
 
   const db = new Database(DB_PATH);
   // enable foreign keys
@@ -115,5 +123,6 @@ export function initDatabase() {
 
 // Auto-init when required by startup
 if (process.env.AUTO_INIT_DB === "1") {
-  initDatabase();
+  // fire-and-forget
+  initDatabase().catch((err) => console.warn('DB init failed:', err.message));
 }
