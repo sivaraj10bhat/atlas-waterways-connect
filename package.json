@@ -4,7 +4,6 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "start": "npm run dev",
     "dev": "concurrently -k -s first \"npm:backend\" \"vite\"",
     "backend": "node server/index.js",
     "build": "vite build",
@@ -64,19 +63,12 @@
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.9",
-    "zod": "^3.25.76",
-    "better-sqlite3": "^9.0.0",
-    "nodemailer": "^6.9.0",
-    "email-validator": "^2.0.4",
-    "pdfkit": "^0.13.0",
-    "qrcode": "^1.5.3",
-    "bcrypt": "^5.1.1",
-    "get-stream": "^8.0.0"
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
-    "@types=node": "^22.16.5",
+    "@types/node": "^22.16.5",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react-swc": "^3.11.0",
