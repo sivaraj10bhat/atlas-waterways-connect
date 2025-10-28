@@ -198,6 +198,18 @@ export const getAllUsers = async () => {
   return d.prepare('SELECT * FROM users ORDER BY created_at DESC').all();
 };
 
+export const getAdminByUsername = async (username) => {
+  const d = await ensureDb();
+  return d.prepare('SELECT * FROM admin_users WHERE lower(username)=lower(?)').get(username);
+};
+
+export const createAdmin = async ({ admin_id, username, password_hash }) => {
+  const d = await ensureDb();
+  const id = admin_id || randomUUID();
+  d.prepare('INSERT INTO admin_users (admin_id, username, password_hash) VALUES (?, ?, ?)').run(id, username, password_hash);
+  return d.prepare('SELECT * FROM admin_users WHERE admin_id = ?').get(id);
+};
+
 export const getUserById = async (id) => {
   const d = await ensureDb();
   return d.prepare('SELECT * FROM users WHERE user_id = ?').get(id);
