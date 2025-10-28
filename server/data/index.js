@@ -1,6 +1,7 @@
 import * as memory from "./store.js";
 import * as supabaseDb from "./supabase-db.js";
 import * as localDb from "./local-db.js";
+import * as sqliteDb from "../database/db.js";
 
 const backend = (process.env.DATA_BACKEND || "").toLowerCase();
 
@@ -30,6 +31,8 @@ if (backend === "supabase") {
   impl = supabaseDb;
 } else if (backend === "local") {
   impl = localDb;
+} else if (backend === "sqlite") {
+  impl = sqliteDb;
 } else {
   impl = memoryAsync;
 }
