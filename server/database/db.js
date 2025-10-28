@@ -1,10 +1,24 @@
-import Database from "better-sqlite3";
 import path from "path";
 import { randomUUID } from "crypto";
 
 const DB_PATH = process.env.DB_PATH || path.resolve(process.cwd(), "database/ferry_system.db");
-const db = new Database(DB_PATH);
-db.pragma("foreign_keys = ON");
+let db = null;
+let dbAvailable = false;
+
+async function ensureDb() {
+  if (dbAvailable) return db;
+  try {
+    const mod = await import('better-sqlite3');
+    const Database = mod.default || mod;
+    db = new Database(DB_PATH);
+    db.pragma('foreign_keys = ON');
+    dbAvailable = true;
+    return db;
+  } catch (err) {
+    dbAvailable = false;
+    throw new Error('better-sqlite3 not installed or DB not available: ' + (err.message || err));
+  }
+}
 
 // Helpers to map rows to shapes expected by existing API
 const mapRouteRow = (r) => ({
