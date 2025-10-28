@@ -255,6 +255,19 @@ export const createBookingTransaction = async ({ userId, routeId, ferryId, trave
   return booking;
 };
 
+export const createTicket = async ({ ticket_id, booking_id, passenger_name, passenger_age, seat_number, ticket_number, qr_code_data }) => {
+  const d = await ensureDb();
+  const id = ticket_id || randomUUID();
+  d.prepare(`INSERT INTO tickets (ticket_id, booking_id, passenger_name, passenger_age, seat_number, ticket_number, qr_code_data) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    .run(id, booking_id, passenger_name, passenger_age ?? null, seat_number ?? null, ticket_number, qr_code_data ?? null);
+  return d.prepare('SELECT * FROM tickets WHERE ticket_id = ?').get(id);
+};
+
+export const getTicketsByBooking = async (bookingId) => {
+  const d = await ensureDb();
+  return d.prepare('SELECT * FROM tickets WHERE booking_id = ?').all(bookingId);
+};
+
 export default {
   listRoutesDetailed,
   getRouteDetailed,
@@ -272,4 +285,6 @@ export default {
   recordPayment,
   listPayments,
   createBookingTransaction,
+  createTicket,
+  getTicketsByBooking,
 };
