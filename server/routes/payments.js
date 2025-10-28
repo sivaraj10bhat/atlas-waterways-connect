@@ -1,7 +1,8 @@
 import { Router } from "express";
 
 import { paymentSchema } from "../utils/validators.js";
-import { getRouteDetailed, recordPayment } from "../data/store.js";
+import { getRouteDetailed } from "../models/route.model.js";
+import { recordPayment } from "../models/payment.model.js";
 
 const router = Router();
 
