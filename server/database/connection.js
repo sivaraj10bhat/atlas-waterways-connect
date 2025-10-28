@@ -1,4 +1,4 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
@@ -13,12 +13,9 @@ if (!fs.existsSync(dbDir)) {
 }
 
 // Create or open database
-const db = new Database(dbPath);
+const db = new DatabaseSync(dbPath);
 
 // Enable foreign keys
-db.pragma("foreign_keys = ON");
-
-// Configure for better performance
-db.pragma("journal_mode = WAL");
+db.exec("PRAGMA foreign_keys = ON");
 
 export default db;
