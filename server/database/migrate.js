@@ -48,7 +48,8 @@ async function migrate() {
   console.log('Migration completed');
 }
 
-if (require.main === module) {
+import { fileURLToPath } from 'url';
+if (fileURLToPath(import.meta.url) === process.argv[1]) {
   migrate().catch((err) => { console.error(err); process.exit(1); });
 }
 
