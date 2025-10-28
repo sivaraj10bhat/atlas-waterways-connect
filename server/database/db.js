@@ -37,7 +37,8 @@ const mapRouteRow = (r) => ({
 });
 
 export const listRoutesDetailed = async () => {
-  const rows = db.prepare("SELECT * FROM ferry_routes ORDER BY departure_port, arrival_port").all();
+  const d = await ensureDb();
+  const rows = d.prepare("SELECT * FROM ferry_routes ORDER BY departure_port, arrival_port").all();
   return rows.map((r) => ({
     id: r.route_id,
     name: `${r.departure_port} → ${r.arrival_port}`,
