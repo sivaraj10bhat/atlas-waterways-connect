@@ -9,6 +9,15 @@ import searchRouter from "./routes/search.js";
 const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
 
+// initialize database if required
+import { initDatabase } from "./database/init.js";
+try {
+  initDatabase();
+  console.log('Database initialized');
+} catch (err) {
+  console.warn('Database init error:', err.message);
+}
+
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
@@ -24,6 +33,13 @@ app.use("/api/routes", routesRouter);
 app.use("/api/boats", boatsRouter);
 app.use("/api/payments", paymentsRouter);
 app.use("/api/search", searchRouter);
+
+import authRouter from "./routes/auth.js";
+import bookingsRouter from "./routes/bookings.js";
+import adminRouter from "./routes/admin.js";
+app.use('/api/auth', authRouter);
+app.use('/api/bookings', bookingsRouter);
+app.use('/api/admin', adminRouter);
 
 app.use("/api/*", (req, res) => {
   res.status(404).json({ message: "Not found" });

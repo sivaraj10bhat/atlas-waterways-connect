@@ -13,65 +13,81 @@ import {
   updateRoutePrice,
   deleteRoute,
   listLocations,
-} from "../data/store.js";
+} from "../data/index.js";
 
 const router = Router();
 
-router.get("/", (req, res) => {
-  res.json(listRoutesDetailed());
+router.get("/", async (req, res, next) => {
+  try {
+    const data = await listRoutesDetailed();
+    res.json(data);
+  } catch (e) { next(e); }
 });
 
-router.get("/locations", (req, res) => {
-  res.json(listLocations());
+router.get("/locations", async (req, res, next) => {
+  try {
+    const data = await listLocations();
+    res.json(data);
+  } catch (e) { next(e); }
 });
 
-router.get("/:id", (req, res) => {
-  const route = getRouteDetailed(req.params.id);
-  if (!route) {
-    return res.status(404).json({ message: "Route not found" });
-  }
-  return res.json(route);
+router.get("/:id", async (req, res, next) => {
+  try {
+    const route = await getRouteDetailed(req.params.id);
+    if (!route) {
+      return res.status(404).json({ message: "Route not found" });
+    }
+    return res.json(route);
+  } catch (e) { next(e); }
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res, next) => {
   const parsed = routeInputSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ message: "Invalid route payload", issues: parsed.error.issues });
   }
-  const created = createRoute(parsed.data);
-  return res.status(201).json(created);
+  try {
+    const created = await createRoute(parsed.data);
+    return res.status(201).json(created);
+  } catch (e) { next(e); }
 });
 
-router.patch("/:id", (req, res) => {
+router.patch("/:id", async (req, res, next) => {
   const parsed = routeUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ message: "Invalid route payload", issues: parsed.error.issues });
   }
-  const updated = updateRoute(req.params.id, parsed.data);
-  if (!updated) {
-    return res.status(404).json({ message: "Route not found" });
-  }
-  return res.json(updated);
+  try {
+    const updated = await updateRoute(req.params.id, parsed.data);
+    if (!updated) {
+      return res.status(404).json({ message: "Route not found" });
+    }
+    return res.json(updated);
+  } catch (e) { next(e); }
 });
 
-router.patch("/:id/price", (req, res) => {
+router.patch("/:id/price", async (req, res, next) => {
   const parsed = routePriceSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ message: "Invalid price payload", issues: parsed.error.issues });
   }
-  const updated = updateRoutePrice(req.params.id, parsed.data.basePrice);
-  if (!updated) {
-    return res.status(404).json({ message: "Route not found" });
-  }
-  return res.json(updated);
+  try {
+    const updated = await updateRoutePrice(req.params.id, parsed.data.basePrice);
+    if (!updated) {
+      return res.status(404).json({ message: "Route not found" });
+    }
+    return res.json(updated);
+  } catch (e) { next(e); }
 });
 
-router.delete("/:id", (req, res) => {
-  const removed = deleteRoute(req.params.id);
-  if (!removed) {
-    return res.status(404).json({ message: "Route not found" });
-  }
-  return res.status(204).send();
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const removed = await deleteRoute(req.params.id);
+    if (!removed) {
+      return res.status(404).json({ message: "Route not found" });
+    }
+    return res.status(204).send();
+  } catch (e) { next(e); }
 });
 
 export default router;
